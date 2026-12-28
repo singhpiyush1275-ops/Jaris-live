@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS LIVE</title>
+<style>
+body {
+  margin: 0;
+  background: #071321;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+  text-align: center;
+}
+h1 { color: #42d9ff; letter-spacing: 5px; }
+button, select {
+  padding: 13px;
+  margin: 8px;
+  border: none;
+  border-radius: 10px;
+  background: #19bce8;
+  color: #001522;
+  font-weight: bold;
+}
+#output {
+  background: #10283b;
+  border: 1px solid #24718e;
+  border-radius: 14px;
+  padding: 18px;
+  min-height: 180px;
+  text-align: left;
+  font-size: 18px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.status { color: #55dcff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>JARVIS LIVE</h1>
+  <p>AI Audio Transcription Assistant</p>
+
+  <p class="status" id="status">Ready</p>
+
+  <select id="language">
+    <option value="hi-IN">Hindi</option>
+    <option value="en-US">English</option>
+    <option value="auto">Automatic (browser support required)</option>
+  </select>
+
+  <br>
+  <button onclick="startListening()">START</button>
+  <button onclick="stopListening()">STOP</button>
+
+  <h3>Live Transcript</h3>
+  <div id="output">Your transcription will appear here...</div>
+</div>
+
+<script>
+let recognition;
+
+function startListening() {
+  const Speech = window.SpeechRecognition ||
+                 window.webkitSpeechRecognition;
+
+  if (!Speech) {
+    alert("Please open this page in Google Chrome.");
+    return;
+  }
+
+  recognition = new Speech();
+  const lang = document.getElementById("language").value;
+
+  recognition.lang = lang === "auto" ? "en-US" : lang;
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    document.getElementById("status").innerText =
+      "Listening...";
+  };
+
+  recognition.onresult = (event) => {
+    let text = "";
+
+    for (let i = 0; i < event.results.length; i++) {
+      text += event.results[i][0].transcript + " ";
+    }
+
+    document.getElementById("output").innerText = text;
+  };
+
+  recognition.onerror = (event) => {
+    document.getElementById("status").innerText =
+      "Error: " + event.error;
+  };
+
+  recognition.start();
+}
+
+function stopListening() {
+  if (recognition) recognition.stop();
+
+  document.getElementById("status").innerText = "Stopped";
+}
+</script>
+</body>
+</html>
